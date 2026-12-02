@@ -6475,6 +6475,7 @@ call mpas_log_write('Done with soil consistency check')
          else
             hx(1,iCell) = 0.0
          end if
+         hx(1,iCell) = 0.0
 
          hx(nz,iCell) = zt
       end do
@@ -6527,8 +6528,7 @@ call mpas_log_write('Done with soil consistency check')
 
       do iCell=1,nCells
         do k=1,nz
-            !zgrid(k,iCell) = ah(k)*(zc(k)*(1.-hx(k,iCell)/zt)+hx(k,iCell)) &
-            !               + (1.-ah(k)) * zc(k)
+            ! Set local value of zgrid 
             zgrid(k,iCell) = ah(k)*(zc(k)*(1.-hx(1,iCell)/zt)+hx(1,iCell)) &
                            + (1.-ah(k)) * zc(k)
             !if (k == 1) then

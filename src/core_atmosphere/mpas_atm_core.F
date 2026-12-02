@@ -494,9 +494,11 @@ module atm_core
       !call mpas_pool_get_config(configs, 'config_les_model', config_les_model)
       call mpas_pool_get_config(block % configs, 'config_les_model', config_les_model)
       les_model_opt = les_model_from_string(config_les_model)
-      if ( les_model_opt /= LES_MODEL_NONE ) then
-         call atm_initialize_grad_zgrid(mesh, nCells, nEdges, nVertLevels)
-      end if
+      
+      ! NOT NECESSARY. JEG.
+      !if ( les_model_opt /= LES_MODEL_NONE ) then
+      !   call atm_initialize_grad_zgrid(mesh, nCells, nEdges, nVertLevels)
+      !end if
 
       allocate(ke_vertex(nVertLevels,nVertices+1))  ! ke_vertex is a module variable defined in mpas_atm_time_integration.F
       allocate(ke_edge(nVertLevels,nEdges+1))       ! ke_edge is a module variable defined in mpas_atm_time_integration.F
@@ -1883,8 +1885,7 @@ module atm_core
       integer, dimension(:,:), pointer :: edgesOnCell, cellsOnEdge
       real (kind=RKIND), dimension(:,:), pointer :: zgrid, dzgrid_dx, dzgrid_dy
       real (kind=RKIND), dimension(:,:), pointer :: deformation_coef_c, deformation_coef_s
-      ! New array resamples zgrid to cell edges
-      real (kind=RKIND), dimension(nVertLevels+1,nEdges) :: zgrid_e
+      real (kind=RKIND), dimension(nVertLevels+1,nEdges) :: delta_zgrid
 
       call mpas_pool_get_array(mesh, 'zgrid', zgrid)
       call mpas_pool_get_array(mesh, 'dzgrid_dx', dzgrid_dx)
@@ -1907,7 +1908,7 @@ module atm_core
          if (cell2 < 1 .or. cell2 > nCells) cell2 = cell1
       ! zgrid_e at this edge is the average of zgrid from cell pair
          do k=1,nVertLevels+1
-            zgrid_e(k,iEdge) = 0.5_RKIND * (zgrid(k,cell1) + zgrid(k,cell2))
+            delta_zgrid(k,iEdge) = (zgrid(k,cell2) - zgrid(k,cell1))
          end do
       end do
 
@@ -1928,8 +1929,8 @@ module atm_core
       ! cell sum to zero, so the gradient is unchanged, but the large common height
       ! (up to ztop) no longer cancels in the sum, removing R4 round-off on flat levels.
             do k=1,nVertLevels+1
-               dzgrid_dx(k,iCell) = dzgrid_dx(k,iCell) + deformation_coef_c(i,iCell) * (zgrid_e(k,iEdge) - zgrid(k,iCell))
-               dzgrid_dy(k,iCell) = dzgrid_dy(k,iCell) + deformation_coef_s(i,iCell) * (zgrid_e(k,iEdge) - zgrid(k,iCell))
+               dzgrid_dx(k,iCell) = dzgrid_dx(k,iCell) + deformation_coef_c(i,iCell) * delta_zgrid(k,iEdge)
+               dzgrid_dy(k,iCell) = dzgrid_dy(k,iCell) + deformation_coef_s(i,iCell) * delta_zgrid(k,iEdge)
             end do
          end do
       end do
