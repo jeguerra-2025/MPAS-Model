@@ -6475,7 +6475,7 @@ call mpas_log_write('Done with soil consistency check')
          else
             hx(1,iCell) = 0.0
          end if
-         hx(1,iCell) = 0.0
+         !hx(1,iCell) = 0.0
 
          hx(nz,iCell) = zt
       end do

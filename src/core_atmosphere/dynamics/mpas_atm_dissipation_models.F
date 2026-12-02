@@ -1462,7 +1462,7 @@ contains
             !$acc loop vector
             do k=1,nVertLevels+1
 
-               ! Compute terrain gradients at edges
+               ! Compute terrain differences at edges
                del_ze(k,iEdge) = zgrid(k,cell2) - zgrid(k,cell1)
                ! Compute terrain height at edges
                zgride(k,iEdge) = 0.5_RKIND * (zgrid(k,cell2) + zgrid(k,cell1))
@@ -1472,7 +1472,7 @@ contains
             !$acc loop vector
             do k=2,nVertLevels+1
 
-               ! Average gradients above from vertical interfaces to face centers
+               ! Average differences above from vertical interfaces to face centers
                del_zc(k-1,iEdge) = 0.5_RKIND * (del_ze(k,iEdge) + del_ze(k-1,iEdge))
 
             end do
@@ -1480,7 +1480,7 @@ contains
             !$acc loop vector
             do k=1,nVertLevels
 
-               ! Compute theta at cell face centers
+               ! Compute theta by average at cell face centers
                theta_me(k,iEdge) = 0.5_RKIND * (theta_m(k,cell2) + theta_m(k,cell1))
 
             end do
@@ -1500,8 +1500,8 @@ contains
             do k=2,nVertLevels+1
 
                ! Compute vertical gradients of theta
-               del_theta = (theta_mei(k,iEdge) - theta_mei(k-1,iEdge)) / &
-                          &(zgride(k,iEdge) - zgride(k-1,iEdge))
+               del_theta = rdzu(k) * (theta_mei(k,iEdge) - theta_mei(k-1,iEdge)) !/ &
+                          !&(zgride(k,iEdge) - zgride(k-1,iEdge))
 
                ! Compute the new flux
                delta_q = theta_m(k-1,cell2) - theta_m(k-1,cell1)
@@ -1527,13 +1527,14 @@ contains
 !  This is in conservative form.
 
                ! Terms from equation (5a) + (5b) using delta_q as an intermediate variable
-               delta_q = rdzu(k) * (del_ze(k+1,iEdge) * flux_ei(k+1,iEdge)) - (del_ze(k,iEdge) * flux_ei(k,iEdge))
+               !delta_q = rdzu(k) * (del_ze(k+1,iEdge) * flux_ei(k+1,iEdge)) - (del_ze(k,iEdge) * flux_ei(k,iEdge)) ! TERRAIN SLOPE INSIDE DERIVATIVE UNSTABLE
+               delta_q = rdzu(k) * del_zc(k,iEdge) * (flux_ei(k+1,iEdge) - flux_ei(k,iEdge))
                theta_turb_flux = edge_sign * (flux_ec(k,iEdge) + 0.25_RKIND * delta_q / invDcEdge(iEdge)) * rho_edge(k,iEdge)
-                              
+               ! Factor in the dissipation coefficients and add into tendency               
                theta_turb_flux = theta_turb_flux*0.5*(eddy_visc_horz(k,cell1)+eddy_visc_horz(k,cell2)) * pr_scale
                tend_theta_euler(k,iCell) = tend_theta_euler(k,iCell) + theta_turb_flux
 
-               ! Keep the baseline flux computation that feeds into the Laplacian
+               ! Keep the baseline flux computation that feeds into the Laplacian (preserve the hypervis computations below)
                delta_q = edge_sign*(theta_m(k,cell2) - theta_m(k,cell1))*rho_edge(k,iEdge)
                delsq_theta(k,iCell) = delsq_theta(k,iCell) + delta_q
             end do
