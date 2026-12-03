@@ -6421,7 +6421,7 @@ call mpas_log_write('Done with soil consistency check')
 ! For now it is independent of k
 
       !     metrics for hybrid coordinate and vertical stretching
-      hm = 20.0 ! hill height in meters
+      hm = 100.0 ! hill height in meters
       str = 1.0  ! no stretching in les case: constant dz
       ! zt = 20000.
       zt = config_ztop
