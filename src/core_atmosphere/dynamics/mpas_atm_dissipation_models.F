@@ -1500,8 +1500,8 @@ contains
             do k=2,nVertLevels+1
 
                ! Compute vertical gradients of theta
-               del_theta = rdzu(k) * (theta_mei(k,iEdge) - theta_mei(k-1,iEdge)) !/ &
-                          !&(zgride(k,iEdge) - zgride(k-1,iEdge))
+               del_theta = (theta_mei(k,iEdge) - theta_mei(k-1,iEdge)) / &
+                          &(zgride(k,iEdge) - zgride(k-1,iEdge))
 
                ! Compute the new flux
                delta_q = theta_m(k-1,cell2) - theta_m(k-1,cell1)
