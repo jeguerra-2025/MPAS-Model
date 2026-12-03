@@ -6267,7 +6267,7 @@ call mpas_log_write('Done with soil consistency check')
 
       real (kind=RKIND) ::  xnutr
       real (kind=RKIND) ::  ztemp, zd, zt, dz, str
-      real (kind=RKIND) ::  hm, xla, yla, xi, yi, x1, x2, y1, y2, xc, yc
+      real (kind=RKIND) ::  hm, xla, yla, xi, yi, x1, x2, y1, y2, xc, yc, rnorm
       real (kind=R8KIND) :: loc_xa, loc_ya, loc_a   ! R8 to avoid R4 accumulation error
       real (kind=RKIND) ::  glb_xa, glb_ya, glb_a
       real (kind=RKIND) ::  loc_x1, loc_x2, loc_y1, loc_y2
@@ -6468,9 +6468,12 @@ call mpas_log_write('Done with soil consistency check')
          xi = xCell(iCell)
          yi = yCell(iCell)
 
-         ! Single cosine squared hump in the center of the domain
-         if ((xi-xc)**2 + (yi-yc)**2 <= (0.5*xla)**2) then
-            hx(1,iCell) = 0.5 * hm * (cos(pii*(xi-xc)/xla)**2. + cos(pii*(yi-yc)/yla)**2.)
+         ! Single radial cosine squared hump in the center of the domain.
+         ! rnorm is the normalized radius (0.5 on the rim). h = hm*cos(pi*rnorm)**2 goes to
+         ! zero with zero slope at rnorm = 0.5, so the terrain is smooth (C1) at its edge.
+         rnorm = sqrt(((xi-xc)/xla)**2 + ((yi-yc)/yla)**2)
+         if (rnorm <= 0.5_RKIND) then
+            hx(1,iCell) = hm * cos(pii*rnorm)**2
             !print *, xc, yc, xi, yi, hx(1,iCell)
          else
             hx(1,iCell) = 0.0
