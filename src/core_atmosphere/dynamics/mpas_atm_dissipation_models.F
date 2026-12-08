@@ -1529,7 +1529,7 @@ contains
                ! Terms from equation (5a) + (5b) using delta_q as an intermediate variable
                !delta_q = rdzu(k) * (del_ze(k+1,iEdge) * flux_ei(k+1,iEdge)) - (del_ze(k,iEdge) * flux_ei(k,iEdge)) ! TERRAIN SLOPE INSIDE DERIVATIVE UNSTABLE
                delta_q = rdzu(k) * del_zc(k,iEdge) * (flux_ei(k+1,iEdge) - flux_ei(k,iEdge))
-               theta_turb_flux = edge_sign * (flux_ec(k,iEdge) + 0.25_RKIND * delta_q / invDcEdge(iEdge)) * rho_edge(k,iEdge)
+               theta_turb_flux = edge_sign * (flux_ec(k,iEdge) - 0.25_RKIND * delta_q / invDcEdge(iEdge)) * rho_edge(k,iEdge)
                ! Factor in the dissipation coefficients and add into tendency               
                theta_turb_flux = theta_turb_flux*0.5*(eddy_visc_horz(k,cell1)+eddy_visc_horz(k,cell2)) * pr_scale
                tend_theta_euler(k,iCell) = tend_theta_euler(k,iCell) + theta_turb_flux
