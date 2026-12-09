@@ -1314,7 +1314,7 @@ contains
                                          config_surface_heat_flux, config_surface_moisture_flux,   &
                                          uReconstructZonal, uReconstructMeridional,                &
                                          hfx, qfx,                                                 &
-                                         tend_theta_euler, dynamics_substep                       )
+                                         tend_theta_euler, dynamics_substep, zxu                       )
 
 
       ! 3D theta_m dissipation using the 3D smagorinsky eddy viscosities.
@@ -1367,6 +1367,7 @@ contains
       real (kind=RKIND), dimension(nVertLevels), intent(in) :: fzp
       real (kind=RKIND), dimension(nVertLevels+1, nCells+1), intent(in) :: zgrid
       real (kind=RKIND), dimension(nVertLevels,nCells+1), intent(in) :: zz
+      real (kind=RKIND), dimension(nVertLevels,nCells+1), intent(in) :: zxu
       real (kind=RKIND), dimension(nVertLevels,nCells+1), intent(in) :: uReconstructZonal, uReconstructMeridional
 
       real (kind=RKIND), dimension(nVertLevels,nCells+1), intent(in) :: t_init
@@ -1473,7 +1474,8 @@ contains
             do k=2,nVertLevels+1
 
                ! Average differences above from vertical interfaces to face centers
-               del_zc(k-1,iEdge) = 0.5_RKIND * (del_ze(k,iEdge) + del_ze(k-1,iEdge))
+               !del_zc(k-1,iEdge) = 0.5_RKIND * (del_ze(k,iEdge) + del_ze(k-1,iEdge))
+               del_zc(k-1,iEdge) = zxu(k-1,iEdge)
 
             end do
 

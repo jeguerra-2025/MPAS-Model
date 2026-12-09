@@ -6898,7 +6898,7 @@ module atm_time_integration
                                          config_surface_heat_flux, config_surface_moisture_flux,   &
                                          ur_cell, vr_cell,                                         &
                                          hfx, qfx,                                                 &
-                                         tend_theta_euler, dynamics_substep                       )
+                                         tend_theta_euler, dynamics_substep, zxu                       )
 
       end if ! theta mixing calculated first rk_step
 
