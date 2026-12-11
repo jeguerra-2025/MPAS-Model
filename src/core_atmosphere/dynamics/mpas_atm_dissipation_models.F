@@ -1460,22 +1460,22 @@ contains
             cell2 = cellsOnEdge(2,iEdge)
 
 !DIR$ IVDEP
-            !$acc loop vector
-            do k=1,nVertLevels+1
-
-               ! Compute terrain differences at edges
-               del_ze(k,iEdge) = (zgrid(k,cell2) - zgrid(k,cell1)) * invDcEdge(iEdge)
-               ! Compute terrain height at edges
-               zgride(k,iEdge) = 0.5_RKIND * (zgrid(k,cell2) + zgrid(k,cell1))
-
-            end do
-
+            zgride(1,iEdge) = 0.5_RKIND * (zgrid(1,cell2) + zgrid(1,cell1))
+            !del_ze(1,iEdge) = (zgrid(1,cell2) - zgrid(1,cell1)) * invDcEdge(iEdge)
             !$acc loop vector
             do k=2,nVertLevels+1
 
+               ! CONSERVATIVE FORM VARIABLES
+               ! Compute terrain differences at edges valid for conservative form (unstable)
+               !del_ze(k,iEdge) = (zgrid(k,cell2) - zgrid(k,cell1)) * invDcEdge(iEdge)
                ! Average differences above from vertical interfaces to face centers
                !del_zc(k-1,iEdge) = 0.5_RKIND * (del_ze(k,iEdge) + del_ze(k-1,iEdge))
+               
+               ! NON-CONSERVATIVE BUT STABLE FORM VARIABLES
+               ! Get precomputed horizontal distances
                del_zc(k-1,iEdge) = zxu(k-1,iEdge)
+               ! Compute terrain height at edges
+               zgride(k,iEdge) = 0.5_RKIND * (zgrid(k,cell2) + zgrid(k,cell1))
 
             end do
 
