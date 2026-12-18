@@ -1440,23 +1440,32 @@ contains
             iEdge = edgesOnCell(i,iCell)
             edge_sign = r_areaCell*edgesOnCell_sign(i,iCell) * dvEdge(iEdge)! * invDcEdge(iEdge)
             pr_scale = prandtl_inv * meshScalingDel2(iEdge)
-            cell1 = cellsOnEdge(1,iEdge)
-            cell2 = cellsOnEdge(2,iEdge)
+            
+            ! Change by Bill S. that ensures cell2-cell1 diffs have correct sense
+            if( edgesOnCell_sign(i,iCell) .eq. 1) then
+               cell1 = cellsOnEdge(1,iEdge)
+               cell2 = cellsOnEdge(2,iEdge)
+            else
+               cell2 = cellsOnEdge(1,iEdge)
+               cell1 = cellsOnEdge(2,iEdge)
+            end if
+            !cell1 = cellsOnEdge(1,iEdge)
+            !cell2 = cellsOnEdge(2,iEdge)
 
 !DIR$ IVDEP
             zgride(1,iEdge) = 0.5_RKIND * (zgrid(1,cell2) + zgrid(1,cell1))
-            !del_ze(1,iEdge) = (zgrid(1,cell2) - zgrid(1,cell1)) * invDcEdge(iEdge)
+            del_ze(1,iEdge) = (zgrid(1,cell2) - zgrid(1,cell1)) * invDcEdge(iEdge)
             !$acc loop vector
             do k=2,nVertLevels+1
 
                ! CONSERVATIVE FORM VARIABLES
                ! Compute terrain differences at edges valid for conservative form (unstable)
-               !del_ze(k,iEdge) = (zgrid(k,cell2) - zgrid(k,cell1)) * invDcEdge(iEdge)
+               del_ze(k,iEdge) = (zgrid(k,cell2) - zgrid(k,cell1)) * invDcEdge(iEdge)
                ! Average differences above from vertical interfaces to face centers
                !del_zc(k-1,iEdge) = 0.5_RKIND * (del_ze(k,iEdge) + del_ze(k-1,iEdge))
                
                ! NON-CONSERVATIVE BUT STABLE FORM VARIABLES
-               ! Get precomputed horizontal distances
+               ! Get precomputed terrain derivatives
                del_zc(k-1,iEdge) = zxu(k-1,iEdge)
                ! Compute terrain height at edges
                zgride(k,iEdge) = 0.5_RKIND * (zgrid(k,cell2) + zgrid(k,cell1))
@@ -1514,7 +1523,7 @@ contains
 
                ! Terms from equation (5a) + (5b) using delta_q as an intermediate variable
                !delta_q = rdzu(k) * (del_ze(k+1,iEdge) * flux_ei(k+1,iEdge)) - (del_ze(k,iEdge) * flux_ei(k,iEdge)) ! TERRAIN SLOPE INSIDE DERIVATIVE UNSTABLE
-               delta_q = del_zc(k,iEdge) * invDcEdge(iEdge) * (flux_ei(k+1,iEdge) - flux_ei(k,iEdge)) * rdzu(k)
+               delta_q = del_zc(k,iEdge) * (flux_ei(k+1,iEdge) - flux_ei(k,iEdge)) * rdzu(k)
                theta_turb_flux = edge_sign * (flux_ec(k,iEdge) - 0.25_RKIND * delta_q) * rho_edge(k,iEdge)
                ! Factor in the dissipation coefficients and add into tendency               
                theta_turb_flux = theta_turb_flux*0.5*(eddy_visc_horz(k,cell1)+eddy_visc_horz(k,cell2)) * pr_scale
